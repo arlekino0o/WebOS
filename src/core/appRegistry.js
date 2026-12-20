@@ -1,16 +1,13 @@
 export const apps = [
     {
-        id: 'files',
-        name: 'Файлы',
-        icon: '📁'
-    },
-    {
         id: 'notes',
         name: 'Заметки',
         icon: '📝'
     },
     {
         id: 'calculator',
+        width: 316,
+        height: 430,
         name: 'Калькулятор',
         icon: '🧮'
     },
@@ -20,7 +17,14 @@ export const apps = [
         icon: '💻'
     },
     {
+        id: 'weather',
+        name: 'Погода',
+        icon: '🌤️',
+        height: 410
+    },
+    {
         id: 'settings',
+        height: 420,
         name: 'Настройки',
         icon: '⚙️'
     }

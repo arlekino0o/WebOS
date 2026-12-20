@@ -1,65 +1,45 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { apps } from '../core/appRegistry.js';
 
-/**
- * @typedef {Object} AppWindowData
- * @property {string} id
- * @property {string} title
- * @property {number} x
- * @property {number} y
- * @property {number} width
- * @property {number} height
- */
-
 export function useWindowManager() {
-    /** @type {import('vue').Ref<AppWindowData[]>} */
-    const windows = ref([]);
+  const windows = ref([]);
+  const activeWindow = computed(() => windows.value.findLast(win => !win.minimized));
+  const minimizedIds = computed(() => windows.value.filter(win => win.minimized).map(win => win.id));
 
-    function isWindowOpen(appId) {
-        return windows.value.some(
-            win => win.id === appId
-        );
+  function focusWindow(win) {
+    win.minimized = false;
+    if (win === activeWindow.value) return;
+
+    windows.value = windows.value.filter(item => item !== win);
+    windows.value.push(win);
+  }
+
+  function openWindow(id) {
+    const existing = windows.value.find(win => win.id === id);
+    if (existing) {
+      focusWindow(existing);
+      return;
     }
 
-    function openWindow(appId) {
-        const app = apps.find(app => app.id === appId);
+    const app = apps.find(item => item.id === id);
+    if (!app) return;
 
-        if (!app || isWindowOpen(appId)) return;
+    const offset = windows.value.length * 30;
+    windows.value.push({
+      id,
+      title: app.name,
+      x: 100 + offset,
+      y: 100 + offset,
+      width: app.width ?? 500,
+      height: app.height ?? 350,
+      minimized: false,
+      maximized: false,
+    });
+  }
 
-        const offset = windows.value.length * 30;
+  function closeWindow(win) {
+    windows.value = windows.value.filter(item => item !== win);
+  }
 
-        windows.value.push({
-            id: app.id,
-            title: app.name,
-            x: 100 + offset,
-            y: 100 + offset,
-            width: 500,
-            height: 350
-        });
-    }
-
-    function closeWindow(appId) {
-        windows.value = windows.value.filter(
-            win => win.id !== appId
-        );
-    }
-
-    function moveWindow(appId, x, y) {
-        const win = windows.value.find(
-            win => win.id === appId
-        );
-
-        if (!win) return;
-
-        win.x = x;
-        win.y = y;
-    }
-
-    return {
-        windows,
-        isWindowOpen,
-        openWindow,
-        closeWindow,
-        moveWindow
-    };
+  return { windows, activeWindow, minimizedIds, openWindow, closeWindow, focusWindow };
 }

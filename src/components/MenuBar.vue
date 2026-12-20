@@ -2,48 +2,18 @@
   <header class="menu-bar">
     <div class="menu-left">
       <span class="logo">webOS</span>
+      <RouterLink v-if="$route.path === '/desktop'" to="/" replace>Заблокировать</RouterLink>
     </div>
-    <div class="menu-right">
-      <span>{{ date }}</span>
-      <span @click="changeTime">{{ time }}</span>
+    <div v-if="$route.path === '/desktop'" class="menu-right">
+      <span v-if="date">{{ date }}</span>
+      <button title="Изменить формат времени" @click="$emit('toggle-clock')">{{ time }}</button>
     </div>
   </header>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-const time = ref('');
-const date = ref('');
-const is24Hour = ref(true);
-let timer;
-
-function updateClock() {
-  const now = new Date();
-
-  time.value = now.toLocaleTimeString('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: !is24Hour.value,
-  });
-
-  date.value = now.toLocaleDateString('ru-RU', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short'
-  });
-}
-onMounted(() => {
-  updateClock();
-  setInterval(updateClock, 1000);
-});
-onUnmounted(() => {
-  clearTimeout(timer);
-})
-
-function toggleTimeFormat() {
-  is24Hour.value = !is24Hour.value;
-  updateClock();
-}
+defineProps({ date: String, time: String });
+defineEmits(['toggle-clock']);
 </script>
 
 <style scoped>
@@ -75,6 +45,11 @@ function toggleTimeFormat() {
   align-items: center;
   gap: 12px;
 }
+
+button { border: none; background: transparent; color: inherit; }
+
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
 
 .logo {
   font-weight: 700;

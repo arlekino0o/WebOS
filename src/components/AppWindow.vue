@@ -1,68 +1,31 @@
 <script setup>
-import { useDraggable } from '../composables/useDruggable.js';
+import { useDraggable } from '../composables/useDraggable.js';
 
-const props = defineProps({
-  title: {
-    type: String,
-    required: true
-  },
-  x: {
-    type: Number,
-    required: true
-  },
-  y: {
-    type: Number,
-    required: true
-  },
-  width: {
-    type: Number,
-    required: true
-  },
-  height: {
-    type: Number,
-    required: true
-  }
-});
-
-const {startDrag} = useDraggable((x, y) => {
-  emit('move', x, y);
-});
-
-function closeWindow() {
-  emit('close');
-}
-
-
-const emit = defineEmits(['close', 'move']);
+defineProps({ win: { type: Object, required: true } });
+const emit = defineEmits(['close', 'minimize', 'maximize', 'move', 'focus']);
+const { startDrag } = useDraggable((x, y) => emit('move', { x, y }));
 </script>
 
 <template>
   <section
       class="app-window"
-      :style="{
-        left: props.x + 'px',
-        top: props.y + 'px',
-        width: props.width + 'px',
-        height: props.height + 'px'
-    }"
+      :class="{ maximized: win.maximized }"
+      @mousedown.capture="emit('focus')"
+      :style="win.maximized ? null : {
+        left: win.x + 'px',
+        top: win.y + 'px',
+        width: win.width + 'px',
+        height: win.height + 'px'
+      }"
   >
-    <header
-        class="window-header"
-        @mousedown="startDrag($event, props.x, props.y)"
-    >
-      <div class="window-controls">
-        <button
-            class="close"
-            @click="closeWindow"
-            @mousedown.stop
-        ></button>
-        <button class="minimize" @mousedown.stop></button>
-        <button class="maximize" @mousedown.stop></button>
+    <header class="window-header" @mousedown.left="!win.maximized && startDrag($event, win.x, win.y)">
+      <div class="window-controls" @mousedown.stop>
+        <button class="close" title="Закрыть" @click="emit('close')"></button>
+        <button class="minimize" title="Свернуть в Dock" @click="emit('minimize')"></button>
+        <button class="maximize" :title="win.maximized ? 'Восстановить размер' : 'Развернуть на весь экран'"
+                @click="emit('maximize')"></button>
       </div>
-
-      <span class="window-title">
-        {{ props.title }}
-      </span>
+      <span class="window-title">{{ win.title }}</span>
     </header>
 
     <div class="window-content">
@@ -78,15 +41,21 @@ const emit = defineEmits(['close', 'move']);
   display: flex;
   flex-direction: column;
 
-  background: #ffffff;
-  color: #222222;
+  background: var(--panel);
+  color: light-dark(#222, #f3f3f5);
 
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 
   overflow: hidden;
-  z-index: 10;
+}
+
+.app-window.maximized {
+  inset: 0;
+  z-index: 1001;
+  border: none;
+  border-radius: 0;
 }
 
 .window-header {
@@ -99,8 +68,8 @@ const emit = defineEmits(['close', 'move']);
   flex-shrink: 0;
   padding: 0 12px;
 
-  background: #e8e8ed;
-  border-bottom: 1px solid #d5d5da;
+  background: light-dark(#e8e8ed, #303036);
+  border-bottom: 1px solid var(--divider);
 
   user-select: none;
 }

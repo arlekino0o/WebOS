@@ -1,30 +1,22 @@
+<script setup>
+defineProps({ apps: Array, minimizedIds: Array });
+defineEmits(['open-app']);
+</script>
+
 <template>
   <nav class="dock">
     <button
-        v-for="app in props.apps"
+        v-for="app in apps"
         :key="app.id"
         :title="app.name"
         class="dock-item"
-        @click="openApp(app.id)"
+        :class="{ minimized: minimizedIds.includes(app.id) }"
+        @click="$emit('open-app', app.id)"
     >
       {{ app.icon }}
     </button>
   </nav>
 </template>
-
-<script setup>
-const props = defineProps({
-  apps: {
-    type: Array,
-    required: true
-  }
-});
-const emit = defineEmits(['open-app']);
-
-function openApp(appId) {
-  emit('open-app', appId);
-}
-</script>
 
 <style scoped>
 .dock {
@@ -39,15 +31,16 @@ function openApp(appId) {
   gap: 10px;
   padding: 10px;
 
-  background: rgba(255, 255, 255, 0.15);
+  background: light-dark(#ffffff26, #17171b99);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 20px;
 }
 
 .dock-item {
-  width: 48px;
-  height: 48px;
+  position: relative;
+  width: var(--dock-size);
+  height: var(--dock-size);
 
   display: flex;
   align-items: center;
@@ -57,10 +50,21 @@ function openApp(appId) {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.15);
 
-  font-size: 26px;
+  font-size: calc(var(--dock-size) * 0.54);
   cursor: pointer;
 
   transition: transform 0.2s ease;
+}
+
+.dock-item.minimized::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffcd52;
+  box-shadow: 0 0 2px #0006;
 }
 
 .dock-item:hover {
